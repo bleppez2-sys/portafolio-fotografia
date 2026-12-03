@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fotografía</title>
+  <meta name="description" content="Portafolio de fotografía">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="site-header" id="header">
+    <a href="#" class="brand" id="brand">Fotografía</a>
+    <nav class="nav">
+      <a href="#trabajo">Trabajo</a>
+      <a href="#albumes" id="nav-albums" hidden>Álbumes</a>
+      <a href="#sobre-mi">Sobre mí</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+  </header>
+
+  <section class="hero" id="hero">
+    <div class="hero-img" id="hero-img"></div>
+    <div class="hero-shade"></div>
+    <div class="hero-text">
+      <p class="eyebrow" id="hero-location"></p>
+      <h1 id="hero-name"></h1>
+      <p class="hero-tagline" id="hero-tagline"></p>
+      <a href="#trabajo" class="btn-ghost">Ver trabajo</a>
+    </div>
+  </section>
+
+  <main>
+    <section id="trabajo" class="section">
+      <div class="section-head">
+        <h2>Trabajo</h2>
+        <div class="filters" id="filters" role="tablist" aria-label="Filtrar fotos"></div>
+      </div>
+      <div class="grid" id="grid" aria-busy="true"></div>
+      <p class="empty" id="empty" hidden>Todavía no hay fotos publicadas.</p>
+    </section>
+
+    <section id="albumes" class="section" hidden>
+      <div class="section-head"><h2>Álbumes</h2></div>
+      <div class="albums" id="albums"></div>
+    </section>
+
+    <section id="sobre-mi" class="section about">
+      <div class="about-photo" id="about-photo"></div>
+      <div class="about-text">
+        <h2>Sobre mí</h2>
+        <div class="bio" id="bio"></div>
+        <div id="contacto" class="contact">
+          <h3>Contacto</h3>
+          <ul class="contact-list" id="contact-list"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span id="footer-name"></span>
+    <a href="admin.html" class="footer-admin">Acceso</a>
+  </footer>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Foto" hidden>
+    <button class="lb-close" id="lb-close" aria-label="Cerrar">&times;</button>
+    <div class="lb-stage">
+      <button class="lb-nav lb-prev" id="lb-prev" aria-label="Anterior">&#8249;</button>
+      <img id="lb-img" alt="" draggable="false">
+      <button class="lb-nav lb-next" id="lb-next" aria-label="Siguiente">&#8250;</button>
+    </div>
+    <aside class="lb-panel">
+      <div class="lb-info">
+        <p class="eyebrow" id="lb-album"></p>
+        <h3 id="lb-title"></h3>
+        <p class="lb-desc" id="lb-desc"></p>
+        <dl class="exif" id="lb-exif"></dl>
+        <div class="lb-actions">
+          <button class="like-btn" id="lb-like" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 5.3 3 1.7-1.9 3.2-3 5.3-3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>
+            <span id="lb-like-count">0</span>
+          </button>
+          <button class="share-btn" id="lb-share">Compartir</button>
+        </div>
+      </div>
+      <div class="lb-comments">
+        <h4>Comentarios <span id="lb-ccount" class="muted"></span></h4>
+        <ul class="comment-list" id="lb-comment-list"></ul>
+        <form class="comment-form" id="comment-form">
+          <input name="author_name" id="c-name" placeholder="Tu nombre" maxlength="60" required>
+          <textarea name="body" id="c-body" placeholder="Escribe un comentario…" maxlength="1000" rows="3" required></textarea>
+          <button type="submit" class="btn">Publicar</button>
+        </form>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

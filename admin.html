@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel del fotógrafo</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/admin.js"></script>
+</head>
+<body class="admin">
+  <header class="admin-header">
+    <a href="index.html" class="brand">← Ver sitio</a>
+    <div class="admin-user" id="admin-user" hidden>
+      <span class="muted" id="user-email"></span>
+      <button class="btn-link" id="logout">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <p class="muted center" id="loading">Cargando…</p>
+
+    <!-- Iniciar sesión / crear cuenta -->
+    <section class="auth-card" id="view-auth" hidden>
+      <h1 id="auth-title">Iniciar sesión</h1>
+      <p class="muted" id="auth-sub">Acceso solo para el fotógrafo.</p>
+      <form id="auth-form" class="stack">
+        <label>Correo<input type="email" id="auth-email" autocomplete="email" required></label>
+        <label id="auth-pass-wrap">Contraseña<input type="password" id="auth-pass" autocomplete="current-password" minlength="8" required></label>
+        <button class="btn" id="auth-submit" type="submit">Entrar</button>
+      </form>
+      <p class="auth-links">
+        <button class="btn-link" id="toggle-signup" hidden>¿Primera vez? Crear cuenta</button>
+        <button class="btn-link" id="toggle-reset">¿Olvidaste tu contraseña?</button>
+      </p>
+      <p class="notice" id="auth-msg" hidden></p>
+    </section>
+
+    <!-- Nueva contraseña (tras correo de recuperación) -->
+    <section class="auth-card" id="view-newpass" hidden>
+      <h1>Nueva contraseña</h1>
+      <form id="newpass-form" class="stack">
+        <label>Contraseña nueva<input type="password" id="newpass" autocomplete="new-password" minlength="8" required></label>
+        <button class="btn" type="submit">Guardar</button>
+      </form>
+    </section>
+
+    <!-- Reclamar administrador -->
+    <section class="auth-card" id="view-claim" hidden>
+      <h1>¡Bienvenido!</h1>
+      <p>Tu cuenta está lista. Actívala como la cuenta del fotógrafo para poder subir y administrar las fotos. Solo la primera cuenta puede hacerlo.</p>
+      <button class="btn" id="claim">Activar como administrador</button>
+    </section>
+
+    <section class="auth-card" id="view-noaccess" hidden>
+      <h1>Sin permisos</h1>
+      <p class="muted">Esta cuenta no tiene permiso para administrar el sitio.</p>
+    </section>
+
+    <!-- Panel -->
+    <section id="view-dash" hidden>
+      <nav class="tabs" role="tablist">
+        <button class="tab" data-tab="upload" aria-selected="true">Subir fotos</button>
+        <button class="tab" data-tab="photos">Mis fotos</button>
+        <button class="tab" data-tab="albums">Álbumes</button>
+        <button class="tab" data-tab="comments">Comentarios</button>
+        <button class="tab" data-tab="profile">Mi perfil</button>
+      </nav>
+
+      <div class="panel" id="tab-upload">
+        <div class="dropzone" id="dropzone" tabindex="0">
+          <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" multiple hidden>
+          <p class="dz-title">Arrastra tus fotos aquí</p>
+          <p class="muted">o haz clic para elegirlas · JPG, PNG o WebP</p>
+          <p class="muted small">Se optimizan automáticamente para la web (2560 px). Los datos de cámara, lente y ajustes se leen solos.</p>
+        </div>
+        <div class="upload-opts">
+          <label>Álbum<select id="up-album"></select></label>
+          <label class="check"><input type="checkbox" id="up-featured"> Marcar como destacadas</label>
+        </div>
+        <ul class="upload-list" id="upload-list"></ul>
+      </div>
+
+      <div class="panel" id="tab-photos" hidden>
+        <div class="panel-bar">
+          <label>Mostrar<select id="photos-filter"></select></label>
+          <span class="muted" id="photos-count"></span>
+        </div>
+        <div class="admin-photos" id="admin-photos"></div>
+      </div>
+
+      <div class="panel" id="tab-albums" hidden>
+        <form class="card stack" id="album-form">
+          <h3>Nuevo álbum</h3>
+          <label>Nombre<input id="album-title" maxlength="120" required placeholder="Ej: Bodas, Retratos, Paisajes"></label>
+          <label>Descripción<textarea id="album-desc" rows="2"></textarea></label>
+          <button class="btn" type="submit">Crear álbum</button>
+        </form>
+        <div class="admin-albums" id="admin-albums"></div>
+      </div>
+
+      <div class="panel" id="tab-comments" hidden>
+        <ul class="admin-comments" id="admin-comments"></ul>
+      </div>
+
+      <div class="panel" id="tab-profile" hidden>
+        <form class="card stack" id="profile-form">
+          <label>Nombre (aparece en la portada)<input id="pf-name" maxlength="80" required></label>
+          <label>Frase / especialidad<input id="pf-tagline" maxlength="120" placeholder="Ej: Fotografía de retrato y bodas"></label>
+          <label>Ubicación<input id="pf-location" maxlength="80" placeholder="Ej: Santiago, Chile"></label>
+          <label>Sobre mí<textarea id="pf-bio" rows="6"></textarea></label>
+          <label>Correo de contacto<input id="pf-email" type="email"></label>
+          <label>Instagram<input id="pf-instagram" placeholder="@usuario"></label>
+          <p class="muted small">La foto de portada se elige en "Mis fotos" con el botón "Usar de portada".</p>
+          <button class="btn" type="submit">Guardar perfil</button>
+        </form>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
