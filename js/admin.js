@@ -45,6 +45,9 @@ function setAuthMode(mode) {
   const buttons = { login: 'Entrar', signup: 'Crear cuenta', reset: 'Enviar enlace' };
   $('auth-title').textContent = titles[mode];
   $('auth-submit').textContent = buttons[mode];
+  // Para entrar sirve el nombre de usuario; crear cuenta y recuperar contraseña necesitan el correo
+  $('auth-email').type = mode === 'login' ? 'text' : 'email';
+  $('auth-email-label').textContent = mode === 'login' ? 'Nombre o correo' : 'Correo';
   $('auth-pass-wrap').hidden = mode === 'reset';
   $('auth-pass').required = mode !== 'reset';
   $('auth-pass').autocomplete = mode === 'signup' ? 'new-password' : 'current-password';
@@ -59,10 +62,20 @@ function authMsg(text, kind = 'info') {
 }
 
 const AUTH_ERRORS = {
-  'Invalid login credentials': 'Correo o contraseña incorrectos.',
+  'Invalid login credentials': 'Nombre, correo o contraseña incorrectos.',
   'Email not confirmed': 'Primero confirma tu correo con el enlace que te enviamos.',
   'User already registered': 'Ese correo ya tiene cuenta. Inicia sesión.',
 };
+
+async function signInWithName(username, password) {
+  const { data: tokens, error } = await sb.functions.invoke('login-nombre', { body: { username, password } });
+  if (!error) return sb.auth.setSession(tokens);
+  const status = error.context?.status;
+  const message = status === 429 ? 'Demasiados intentos. Espera 15 minutos o entra con tu correo.'
+    : status === 401 || status === 400 ? 'Invalid login credentials'
+    : 'No se pudo conectar. Intenta de nuevo o entra con tu correo.';
+  return { error: { message } };
+}
 
 $('auth-form').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -72,7 +85,9 @@ $('auth-form').addEventListener('submit', async (e) => {
   btn.disabled = true;
   const redirect = location.origin + location.pathname;
   let res;
-  if (authMode === 'login') res = await sb.auth.signInWithPassword({ email, password });
+  if (authMode === 'login') res = email.includes('@')
+    ? await sb.auth.signInWithPassword({ email, password })
+    : await signInWithName(email, password);
   else if (authMode === 'signup') res = await sb.auth.signUp({ email, password, options: { emailRedirectTo: redirect } });
   else res = await sb.auth.resetPasswordForEmail(email, { redirectTo: redirect });
   btn.disabled = false;
@@ -121,6 +136,7 @@ async function reloadData() {
   ]);
   if (a.error || p.error || s.error) { toast('Error al cargar los datos', 'err'); return; }
   data.albums = a.data; data.photos = p.data; data.settings = s.data;
+  window.SiteStyle?.applyAndRemember(s.data);
   renderAlbumSelects();
 }
 
@@ -387,16 +403,101 @@ async function loadComments() {
 }
 
 /* ---------- Perfil ---------- */
-const PF = ['name', 'tagline', 'location', 'bio', 'email', 'instagram'];
-function fillProfile() {
-  for (const k of PF) $(`pf-${k}`).value = data.settings?.[k] || '';
+const PF = ['name', 'tagline', 'location', 'about_title', 'bio', 'email', 'whatsapp', 'instagram', 'facebook', 'tiktok', 'youtube', 'website'];
+const SWATCHES = ['#c9a36a', '#d98b5f', '#c8584b', '#d4a5a5', '#8fb39a', '#7aa6c2', '#9a8fd1', '#e8e2d6'];
+const Style = window.SiteStyle;
+
+function fontOptions(keys) {
+  return keys.map((k) => el('option', { value: k }, Style.FONTS[k].label));
 }
+
+function currentStyle() {
+  return { heading_font: $('pf-heading_font').value, body_font: $('pf-body_font').value, accent_color: $('pf-accent_color').value };
+}
+
+function previewStyle() {
+  Style.apply(currentStyle());
+  $('sample-title').textContent = $('pf-name').value.trim() || 'Tu nombre';
+  document.querySelectorAll('.swatch').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.color === $('pf-accent_color').value)));
+}
+
+function renderAboutPreview(path) {
+  const box = $('about-preview');
+  box.replaceChildren(path ? el('img', { src: publicUrl(path), alt: '' }) : el('span', { class: 'muted small' }, 'Sin foto'));
+  $('about-remove').hidden = !path;
+  $('about-pick').textContent = path ? 'Cambiar foto' : 'Elegir foto';
+}
+
+function fillProfile() {
+  const st = data.settings || {};
+  for (const k of PF) $(`pf-${k}`).value = st[k] || '';
+  $('pf-show_hero_logo').checked = st.show_hero_logo !== false;
+  $('pf-heading_font').replaceChildren(...fontOptions(Style.HEADING));
+  $('pf-body_font').replaceChildren(...fontOptions(Style.BODY));
+  $('pf-heading_font').value = st.heading_font || Style.DEFAULTS.heading_font;
+  $('pf-body_font').value = st.body_font || Style.DEFAULTS.body_font;
+  $('pf-accent_color').value = st.accent_color || Style.DEFAULTS.accent_color;
+  $('swatches').replaceChildren(...SWATCHES.map((c) => el('button', {
+    type: 'button', class: 'swatch', style: `background:${c}`, 'aria-label': `Color ${c}`, dataset: { color: c },
+    onclick: () => { $('pf-accent_color').value = c; previewStyle(); },
+  })));
+  renderAboutPreview(st.about_photo_path);
+  previewStyle();
+}
+
+['pf-heading_font', 'pf-body_font'].forEach((id) => $(id).addEventListener('change', previewStyle));
+$('pf-accent_color').addEventListener('input', previewStyle);
+$('pf-name').addEventListener('input', previewStyle);
+
 $('profile-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const patch = Object.fromEntries(PF.map((k) => [k, $(`pf-${k}`).value.trim() || null]));
   patch.name = patch.name || 'Mi Fotografía';
-  patch.updated_at = new Date().toISOString();
+  if (patch.website && !/^https?:\/\//i.test(patch.website)) patch.website = `https://${patch.website}`;
+  Object.assign(patch, currentStyle(), { show_hero_logo: $('pf-show_hero_logo').checked, updated_at: new Date().toISOString() });
+  const btn = e.submitter; if (btn) btn.disabled = true;
   const { error } = await sb.from('site_settings').update(patch).eq('id', 1);
+  if (btn) btn.disabled = false;
   if (error) { toast('No se pudo guardar', 'err'); return; }
-  Object.assign(data.settings, patch); toast('Perfil guardado');
+  Object.assign(data.settings, patch);
+  Style.applyAndRemember(data.settings);
+  toast('Perfil guardado');
+});
+
+// Foto fija de "Sobre mí": se guarda aparte del portafolio, en profile/
+$('about-pick').addEventListener('click', () => $('about-file').click());
+$('about-file').addEventListener('change', async () => {
+  const file = $('about-file').files[0];
+  $('about-file').value = '';
+  if (!file) return;
+  $('about-pick').disabled = true; $('about-pick').textContent = 'Subiendo…';
+  try {
+    const bitmap = await createImageBitmap(file);
+    const img = await resize(bitmap, 1400, 0.88);
+    bitmap.close?.();
+    const path = `profile/${crypto.randomUUID()}.jpg`;
+    const up = await sb.storage.from('photos').upload(path, img.blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
+    if (up.error) throw up.error;
+    const old = data.settings.about_photo_path;
+    const { error } = await sb.from('site_settings').update({ about_photo_path: path, updated_at: new Date().toISOString() }).eq('id', 1);
+    if (error) { await sb.storage.from('photos').remove([path]); throw error; }
+    if (old) await sb.storage.from('photos').remove([old]);
+    data.settings.about_photo_path = path;
+    toast('Foto de "Sobre mí" actualizada');
+  } catch (err) {
+    console.error(err);
+    toast('No se pudo subir la foto', 'err');
+  }
+  $('about-pick').disabled = false;
+  renderAboutPreview(data.settings.about_photo_path);
+});
+$('about-remove').addEventListener('click', async () => {
+  const old = data.settings.about_photo_path;
+  if (!old || !confirm('¿Quitar la foto de "Sobre mí"? Se usará una foto destacada del portafolio.')) return;
+  const { error } = await sb.from('site_settings').update({ about_photo_path: null, updated_at: new Date().toISOString() }).eq('id', 1);
+  if (error) { toast('No se pudo quitar', 'err'); return; }
+  await sb.storage.from('photos').remove([old]);
+  data.settings.about_photo_path = null;
+  renderAboutPreview(null);
+  toast('Foto quitada');
 });

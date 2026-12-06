@@ -54,7 +54,13 @@ async function load() {
 /* ---------- Perfil ---------- */
 function renderSettings() {
   const s = state.settings;
+  window.SiteStyle?.applyAndRemember(s);
   document.title = s.tagline ? `${s.name} · ${s.tagline}` : s.name;
+  const aboutTitle = s.about_title?.trim() || 'Sobre mí';
+  $('about-title').textContent = aboutTitle;
+  $('nav-about').textContent = aboutTitle;
+  document.querySelector('.hero-logo').hidden = s.show_hero_logo === false;
+  renderAboutPhoto();
   $('brand').textContent = s.name;
   $('hero-name').textContent = s.name;
   $('hero-tagline').textContent = s.tagline || '';
@@ -65,15 +71,52 @@ function renderSettings() {
   bio.replaceChildren(...(s.bio || '').split(/\n{2,}/).filter(Boolean).map((para) => el('p', {}, para)));
 
   const list = $('contact-list');
-  list.replaceChildren();
-  if (s.email) list.append(el('li', {}, el('span', { class: 'muted' }, 'Correo'), el('a', { href: `mailto:${s.email}` }, s.email)));
-  if (s.instagram) {
-    const handle = s.instagram.replace(/^@/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace(/\/$/, '');
-    list.append(el('li', {}, el('span', { class: 'muted' }, 'Instagram'),
-      el('a', { href: `https://instagram.com/${encodeURIComponent(handle)}`, target: '_blank', rel: 'noopener' }, `@${handle}`)));
+  list.replaceChildren(...contactItems(s).map(([label, text, href]) =>
+    el('li', {}, el('span', { class: 'muted' }, label),
+      href ? el('a', { href, target: href.startsWith('http') ? '_blank' : null, rel: 'noopener' }, text) : el('span', {}, text))));
+  $('contacto').hidden = !list.children.length;
+}
+
+// Convierte "@usuario", "usuario" o un enlace completo en el nombre de usuario
+function handleOf(value, domain) {
+  return value.trim().replace(new RegExp(`^https?://(www\\.|m\\.)?${domain.replace('.', '\\.')}/`, 'i'), '')
+    .replace(/^@/, '').replace(/[/?#].*$/, '');
+}
+
+function contactItems(s) {
+  const items = [];
+  if (s.email) items.push(['Correo', s.email, `mailto:${s.email}`]);
+  if (s.whatsapp) {
+    const digits = s.whatsapp.replace(/\D/g, '');
+    if (digits.length >= 6) items.push(['WhatsApp', s.whatsapp, `https://wa.me/${digits}`]);
   }
-  if (s.location) list.append(el('li', {}, el('span', { class: 'muted' }, 'Ubicación'), el('span', {}, s.location)));
-  if (!list.children.length) $('contacto').hidden = true;
+  const social = [['instagram', 'Instagram', 'instagram.com', (h) => `https://instagram.com/${h}`, '@'],
+    ['facebook', 'Facebook', 'facebook.com', (h) => `https://facebook.com/${h}`, ''],
+    ['tiktok', 'TikTok', 'tiktok.com', (h) => `https://www.tiktok.com/@${h}`, '@'],
+    ['youtube', 'YouTube', 'youtube.com', (h) => `https://www.youtube.com/@${h}`, '@']];
+  for (const [key, label, domain, url, prefix] of social) {
+    if (!s[key]) continue;
+    const h = handleOf(s[key], domain).replace(/^@/, '');
+    if (h) items.push([label, `${prefix}${h}`, url(encodeURIComponent(h))]);
+  }
+  if (s.website && /^https?:\/\//i.test(s.website)) {
+    items.push(['Web', s.website.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''), s.website]);
+  }
+  if (s.location) items.push(['Ubicación', s.location, null]);
+  return items;
+}
+
+function renderAboutPhoto() {
+  const s = state.settings;
+  const box = $('about-photo');
+  // Si eligió una foto propia, queda fija. Si no, se usa una foto destacada del portafolio.
+  let src = s.about_photo_path ? publicUrl(s.about_photo_path) : null;
+  if (!src) {
+    const hero = heroPhoto();
+    const alt = state.photos.find((x) => x.featured && x.id !== hero?.id) || state.photos.find((x) => x.id !== hero?.id) || hero;
+    if (alt) src = publicUrl(alt.thumb_path);
+  }
+  box.replaceChildren(...(src ? [el('img', { src, alt: s.about_photo_path ? s.name : '', loading: 'lazy', draggable: 'false' })] : []));
 }
 
 function heroPhoto() {
@@ -91,8 +134,6 @@ function renderHero() {
   img.onload = () => { $('hero-img').style.backgroundImage = `url("${img.src}")`; hero.classList.add('loaded'); };
   img.src = publicUrl(p.path);
 
-  const about = state.photos.find((x) => x.featured && x.id !== p.id) || state.photos.find((x) => x.id !== p.id) || p;
-  $('about-photo').append(el('img', { src: publicUrl(about.thumb_path), alt: '', loading: 'lazy', draggable: 'false' }));
 }
 
 /* ---------- Filtros y galería ---------- */
