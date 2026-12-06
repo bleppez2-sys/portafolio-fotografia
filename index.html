@@ -5,19 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Fotografía</title>
   <meta name="description" content="Portafolio de fotografía">
+  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="img/favicon-192.png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <meta name="theme-color" content="#0d0d0c">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link id="font-link" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
+  <script src="js/style.js"></script>
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
   <header class="site-header" id="header">
-    <a href="#" class="brand" id="brand">Fotografía</a>
+    <a href="#" class="brand"><img src="img/logo.png" class="brand-logo" alt="" width="40" height="40"><span id="brand">Fotografía</span></a>
     <nav class="nav">
       <a href="#trabajo">Trabajo</a>
       <a href="#albumes" id="nav-albums" hidden>Álbumes</a>
-      <a href="#sobre-mi">Sobre mí</a>
+      <a href="#sobre-mi" id="nav-about">Sobre mí</a>
       <a href="#contacto">Contacto</a>
     </nav>
   </header>
@@ -26,6 +31,7 @@
     <div class="hero-img" id="hero-img"></div>
     <div class="hero-shade"></div>
     <div class="hero-text">
+      <img src="img/logo.png" class="hero-logo" alt="Logo" width="112" height="112">
       <p class="eyebrow" id="hero-location"></p>
       <h1 id="hero-name"></h1>
       <p class="hero-tagline" id="hero-tagline"></p>
@@ -51,7 +57,7 @@
     <section id="sobre-mi" class="section about">
       <div class="about-photo" id="about-photo"></div>
       <div class="about-text">
-        <h2>Sobre mí</h2>
+        <h2 id="about-title">Sobre mí</h2>
         <div class="bio" id="bio"></div>
         <div id="contacto" class="contact">
           <h3>Contacto</h3>
@@ -62,7 +68,7 @@
   </main>
 
   <footer class="site-footer">
-    <span id="footer-name"></span>
+    <span class="footer-brand"><img src="img/logo.png" alt="" width="28" height="28"><span id="footer-name"></span></span>
     <a href="admin.html" class="footer-admin">Acceso</a>
   </footer>
 

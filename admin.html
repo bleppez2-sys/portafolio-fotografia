@@ -5,15 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Panel del fotógrafo</title>
   <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="img/favicon-192.png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <meta name="theme-color" content="#0d0d0c">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link id="font-link" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
+  <script src="js/style.js"></script>
   <script type="module" src="js/admin.js"></script>
 </head>
 <body class="admin">
   <header class="admin-header">
-    <a href="index.html" class="brand">← Ver sitio</a>
+    <a href="index.html" class="brand"><img src="img/logo.png" class="brand-logo" alt="" width="34" height="34"><span>← Ver sitio</span></a>
     <div class="admin-user" id="admin-user" hidden>
       <span class="muted" id="user-email"></span>
       <button class="btn-link" id="logout">Cerrar sesión</button>
@@ -25,10 +30,11 @@
 
     <!-- Iniciar sesión / crear cuenta -->
     <section class="auth-card" id="view-auth" hidden>
+      <img src="img/logo.png" class="auth-logo" alt="Logo" width="84" height="84">
       <h1 id="auth-title">Iniciar sesión</h1>
       <p class="muted" id="auth-sub">Acceso solo para el fotógrafo.</p>
       <form id="auth-form" class="stack">
-        <label>Correo<input type="email" id="auth-email" autocomplete="email" required></label>
+        <label><span id="auth-email-label">Nombre o correo</span><input type="text" id="auth-email" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
         <label id="auth-pass-wrap">Contraseña<input type="password" id="auth-pass" autocomplete="current-password" minlength="8" required></label>
         <button class="btn" id="auth-submit" type="submit">Entrar</button>
       </form>
@@ -107,15 +113,66 @@
       </div>
 
       <div class="panel" id="tab-profile" hidden>
-        <form class="card stack" id="profile-form">
-          <label>Nombre (aparece en la portada)<input id="pf-name" maxlength="80" required></label>
-          <label>Frase / especialidad<input id="pf-tagline" maxlength="120" placeholder="Ej: Fotografía de retrato y bodas"></label>
-          <label>Ubicación<input id="pf-location" maxlength="80" placeholder="Ej: Santiago, Chile"></label>
-          <label>Sobre mí<textarea id="pf-bio" rows="6"></textarea></label>
-          <label>Correo de contacto<input id="pf-email" type="email"></label>
-          <label>Instagram<input id="pf-instagram" placeholder="@usuario"></label>
-          <p class="muted small">La foto de portada se elige en "Mis fotos" con el botón "Usar de portada".</p>
-          <button class="btn" type="submit">Guardar perfil</button>
+        <form class="profile-grid" id="profile-form">
+          <fieldset class="card stack">
+            <legend>Datos</legend>
+            <label>Nombre (aparece en la portada)<input id="pf-name" maxlength="80" required></label>
+            <label>Frase / especialidad<input id="pf-tagline" maxlength="120" placeholder="Ej: Fotografía de retrato y paisaje"></label>
+            <label>Ubicación<input id="pf-location" maxlength="80" placeholder="Ej: Brisbane, Australia"></label>
+            <label class="check"><input type="checkbox" id="pf-show_hero_logo"> Mostrar el logo en la portada</label>
+          </fieldset>
+
+          <fieldset class="card stack">
+            <legend>Sobre mí</legend>
+            <div class="about-editor">
+              <div class="about-preview" id="about-preview"><span class="muted small">Sin foto</span></div>
+              <div class="stack">
+                <p class="muted small">Esta foto queda fija en la sección "Sobre mí". Ideal para una foto tuya.</p>
+                <input type="file" id="about-file" accept="image/jpeg,image/png,image/webp" hidden>
+                <div class="row">
+                  <button type="button" class="btn btn-sm" id="about-pick">Elegir foto</button>
+                  <button type="button" class="btn-link danger" id="about-remove" hidden>Quitar foto</button>
+                </div>
+              </div>
+            </div>
+            <label>Título de la sección<input id="pf-about_title" maxlength="40" placeholder="Sobre mí"></label>
+            <label>Texto (deja una línea en blanco para separar párrafos)<textarea id="pf-bio" rows="7"></textarea></label>
+          </fieldset>
+
+          <fieldset class="card stack">
+            <legend>Contacto y redes</legend>
+            <p class="muted small">Solo se muestran los que completes.</p>
+            <label>Correo<input id="pf-email" type="email"></label>
+            <label>WhatsApp (con código de país)<input id="pf-whatsapp" inputmode="tel" placeholder="+61 4xx xxx xxx"></label>
+            <label>Instagram<input id="pf-instagram" placeholder="@usuario"></label>
+            <label>Facebook<input id="pf-facebook" placeholder="usuario o enlace"></label>
+            <label>TikTok<input id="pf-tiktok" placeholder="@usuario"></label>
+            <label>YouTube<input id="pf-youtube" placeholder="@canal o enlace"></label>
+            <label>Sitio web<input id="pf-website" type="url" placeholder="https://…"></label>
+          </fieldset>
+
+          <fieldset class="card stack">
+            <legend>Estilo</legend>
+            <label>Letra de los títulos<select id="pf-heading_font"></select></label>
+            <label>Letra de los textos<select id="pf-body_font"></select></label>
+            <div class="style-sample" id="style-sample">
+              <span class="sample-title" id="sample-title">Tu nombre</span>
+              <span class="sample-text">Así se verán los textos de tu página. Fotografía de paisaje y retrato.</span>
+              <span class="sample-btn">Botón</span>
+            </div>
+            <label>Color de acento
+              <span class="row color-row">
+                <input type="color" id="pf-accent_color" value="#c9a36a">
+                <span class="swatches" id="swatches"></span>
+              </span>
+            </label>
+            <p class="muted small">Los cambios de estilo se ven al instante aquí. Se publican al guardar.</p>
+          </fieldset>
+
+          <div class="profile-actions">
+            <button class="btn" type="submit">Guardar perfil</button>
+            <a class="btn-link" href="index.html" target="_blank">Ver mi página ↗</a>
+          </div>
         </form>
       </div>
     </section>
