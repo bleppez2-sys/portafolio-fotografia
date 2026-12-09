@@ -24,9 +24,9 @@ export function el(tag, attrs = {}, ...children) {
   return node;
 }
 
-export function fmtDate(iso, opts = { day: 'numeric', month: 'long', year: 'numeric' }) {
+export function fmtDate(iso, opts = { day: 'numeric', month: 'long', year: 'numeric' }, locale = 'es') {
   if (!iso) return '';
-  try { return new Date(iso).toLocaleDateString('es', opts); } catch { return ''; }
+  try { return new Date(iso).toLocaleDateString(locale, opts); } catch { return ''; }
 }
 
 export function readStore(key, fallback) {

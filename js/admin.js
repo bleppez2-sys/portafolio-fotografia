@@ -332,10 +332,10 @@ $('album-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const title = $('album-title').value.trim();
   if (!title) return;
-  const { data: row, error } = await sb.from('albums').insert({ title, description: $('album-desc').value.trim() || null }).select().single();
+  const { data: row, error } = await sb.from('albums').insert({ title, title_en: $('album-title_en').value.trim() || null, description: $('album-desc').value.trim() || null }).select().single();
   if (error) { toast('No se pudo crear el álbum', 'err'); return; }
   data.albums.unshift(row);
-  $('album-title').value = ''; $('album-desc').value = '';
+  $('album-title').value = ''; $('album-title_en').value = ''; $('album-desc').value = '';
   renderAlbumSelects(); renderAlbums(); toast('Álbum creado');
 });
 
@@ -344,13 +344,14 @@ function renderAlbums() {
   if (!data.albums.length) { box.replaceChildren(el('p', { class: 'muted' }, 'Aún no hay álbumes. Crea uno para agrupar tus fotos (por ejemplo: Bodas, Retratos, Paisajes).')); return; }
   box.replaceChildren(...data.albums.map((a) => {
     const photos = data.photos.filter((p) => p.album_id === a.id);
-    const title = el('input', { value: a.title, maxlength: '120' });
+    const title = el('input', { value: a.title, maxlength: '120', placeholder: 'Nombre (español)', 'aria-label': 'Nombre (español)' });
+    const titleEn = el('input', { value: a.title_en || '', maxlength: '120', lang: 'en', placeholder: 'Nombre en inglés', 'aria-label': 'Nombre en inglés' });
     const desc = el('textarea', { rows: '2', placeholder: 'Descripción' }, a.description || '');
     const cover = el('select', {}, el('option', { value: '' }, 'Portada: primera foto'),
       ...photos.map((p) => el('option', { value: p.id, selected: p.id === a.cover_photo_id }, p.title || 'Sin título')));
     const coverPhoto = photos.find((p) => p.id === a.cover_photo_id) || photos[0];
     const save = async () => {
-      const patch = { title: title.value.trim() || a.title, description: desc.value.trim() || null, cover_photo_id: cover.value || null };
+      const patch = { title: title.value.trim() || a.title, title_en: titleEn.value.trim() || null, description: desc.value.trim() || null, cover_photo_id: cover.value || null };
       const { error } = await sb.from('albums').update(patch).eq('id', a.id);
       if (error) { toast('No se pudo guardar', 'err'); return; }
       Object.assign(a, patch); renderAlbumSelects(); renderAlbums(); toast('Álbum guardado');
@@ -366,7 +367,7 @@ function renderAlbums() {
     return el('article', { class: 'card album-row' },
       el('div', { class: 'ar-img' }, coverPhoto ? el('img', { src: publicUrl(coverPhoto.thumb_path), alt: '' }) : el('span', { class: 'muted small' }, 'Sin fotos')),
       el('div', { class: 'stack' },
-        title, desc, cover,
+        title, titleEn, desc, cover,
         el('p', { class: 'muted small' }, `${photos.length} ${photos.length === 1 ? 'foto' : 'fotos'}`),
         el('div', { class: 'row actions' },
           el('button', { class: 'btn btn-sm', onclick: save }, 'Guardar'),
@@ -403,7 +404,7 @@ async function loadComments() {
 }
 
 /* ---------- Perfil ---------- */
-const PF = ['name', 'tagline', 'location', 'about_title', 'bio', 'email', 'whatsapp', 'instagram', 'facebook', 'tiktok', 'youtube', 'website'];
+const PF = ['name', 'tagline', 'tagline_en', 'location', 'about_title', 'about_title_en', 'bio', 'bio_en', 'email', 'whatsapp', 'instagram', 'facebook', 'tiktok', 'youtube', 'website'];
 const SWATCHES = ['#c9a36a', '#d98b5f', '#c8584b', '#d4a5a5', '#8fb39a', '#7aa6c2', '#9a8fd1', '#e8e2d6'];
 const Style = window.SiteStyle;
 

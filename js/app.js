@@ -1,4 +1,7 @@
-import { sb, publicUrl, el, fmtDate, readStore, writeStore, toast } from './lib.js';
+import { sb, publicUrl, el, fmtDate as fmtDateIn, readStore, writeStore, toast } from './lib.js';
+import { t, pick, applyStatic, setLang } from './i18n.js';
+
+const fmtDate = (iso, opts) => fmtDateIn(iso, opts, t('locale'));
 
 const $ = (id) => document.getElementById(id);
 
@@ -29,7 +32,7 @@ async function load() {
   $('grid').removeAttribute('aria-busy');
   if (s.error || a.error || p.error) {
     console.error(s.error || a.error || p.error);
-    $('empty').textContent = 'No se pudieron cargar las fotos. Intenta recargar la página.';
+    $('empty').textContent = t('loadError');
     $('empty').hidden = false;
     return;
   }
@@ -55,20 +58,21 @@ async function load() {
 function renderSettings() {
   const s = state.settings;
   window.SiteStyle?.applyAndRemember(s);
-  document.title = s.tagline ? `${s.name} · ${s.tagline}` : s.name;
-  const aboutTitle = s.about_title?.trim() || 'Sobre mí';
+  const tagline = pick(s, 'tagline');
+  document.title = tagline ? `${s.name} · ${tagline}` : s.name;
+  const aboutTitle = pick(s, 'about_title') || t('about');
   $('about-title').textContent = aboutTitle;
   $('nav-about').textContent = aboutTitle;
   document.querySelector('.hero-logo').hidden = s.show_hero_logo === false;
   renderAboutPhoto();
   $('brand').textContent = s.name;
   $('hero-name').textContent = s.name;
-  $('hero-tagline').textContent = s.tagline || '';
-  $('hero-location').textContent = s.location || '';
+  $('hero-tagline').textContent = tagline;
+  $('hero-location').textContent = pick(s, 'location');
   $('footer-name').textContent = `© ${new Date().getFullYear()} ${s.name}`;
 
   const bio = $('bio');
-  bio.replaceChildren(...(s.bio || '').split(/\n{2,}/).filter(Boolean).map((para) => el('p', {}, para)));
+  bio.replaceChildren(...pick(s, 'bio').split(/\n{2,}/).filter(Boolean).map((para) => el('p', {}, para)));
 
   const list = $('contact-list');
   list.replaceChildren(...contactItems(s).map(([label, text, href]) =>
@@ -85,7 +89,7 @@ function handleOf(value, domain) {
 
 function contactItems(s) {
   const items = [];
-  if (s.email) items.push(['Correo', s.email, `mailto:${s.email}`]);
+  if (s.email) items.push([t('email'), s.email, `mailto:${s.email}`]);
   if (s.whatsapp) {
     const digits = s.whatsapp.replace(/\D/g, '');
     if (digits.length >= 6) items.push(['WhatsApp', s.whatsapp, `https://wa.me/${digits}`]);
@@ -100,9 +104,10 @@ function contactItems(s) {
     if (h) items.push([label, `${prefix}${h}`, url(encodeURIComponent(h))]);
   }
   if (s.website && /^https?:\/\//i.test(s.website)) {
-    items.push(['Web', s.website.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''), s.website]);
+    items.push([t('website'), s.website.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''), s.website]);
   }
-  if (s.location) items.push(['Ubicación', s.location, null]);
+  const loc = pick(s, 'location');
+  if (loc) items.push([t('location'), loc, null]);
   return items;
 }
 
@@ -139,10 +144,10 @@ function renderHero() {
 /* ---------- Filtros y galería ---------- */
 function renderFilters() {
   const box = $('filters');
-  const chips = [{ id: 'all', label: 'Todas' }];
-  if (state.photos.some((p) => p.featured)) chips.push({ id: 'featured', label: 'Destacadas' });
+  const chips = [{ id: 'all', label: t('all') }];
+  if (state.photos.some((p) => p.featured)) chips.push({ id: 'featured', label: t('featured') });
   for (const a of state.albums) {
-    if (state.photos.some((p) => p.album_id === a.id)) chips.push({ id: a.id, label: a.title });
+    if (state.photos.some((p) => p.album_id === a.id)) chips.push({ id: a.id, label: pick(a, 'title') });
   }
   box.replaceChildren(...chips.map((c) => el('button', {
     class: 'chip', role: 'tab', 'aria-selected': String(state.filter === c.id),
@@ -164,11 +169,11 @@ function renderGrid() {
   const grid = $('grid');
   grid.replaceChildren(...state.visible.map((p, i) => {
     const img = el('img', {
-      src: publicUrl(p.thumb_path), alt: p.title || 'Fotografía', loading: 'lazy', decoding: 'async',
+      src: publicUrl(p.thumb_path), alt: p.title || t('photo'), loading: 'lazy', decoding: 'async',
       width: p.width || null, height: p.height || null, draggable: 'false',
     });
     img.addEventListener('load', () => img.classList.add('in'));
-    return el('button', { class: 'tile', onclick: () => openAt(i), 'aria-label': p.title || 'Ver foto' },
+    return el('button', { class: 'tile', onclick: () => openAt(i), 'aria-label': p.title || t('viewPhoto') },
       img,
       el('span', { class: 'tile-meta' },
         el('span', { class: 'tile-title' }, p.title || ''),
@@ -191,8 +196,8 @@ function renderAlbums() {
     },
       el('img', { src: publicUrl(cover.thumb_path), alt: '', loading: 'lazy', draggable: 'false' }),
       el('span', { class: 'album-info' },
-        el('span', { class: 'album-title' }, a.title),
-        el('span', { class: 'muted' }, `${photos.length} ${photos.length === 1 ? 'foto' : 'fotos'}`)));
+        el('span', { class: 'album-title' }, pick(a, 'title')),
+        el('span', { class: 'muted' }, `${photos.length} ${photos.length === 1 ? t('photoOne') : t('photos')}`)));
   }));
 }
 
@@ -220,7 +225,7 @@ function openAt(i) {
   full.onload = () => { if (state.visible[state.index]?.id === p.id) img.src = full.src; };
   full.src = publicUrl(p.path);
   img.onload = () => img.classList.add('in');
-  img.alt = p.title || 'Fotografía';
+  img.alt = p.title || t('photo');
 
   // precargar vecinas
   for (const d of [1, -1]) {
@@ -229,13 +234,13 @@ function openAt(i) {
   }
 
   const album = state.albums.find((a) => a.id === p.album_id);
-  $('lb-album').textContent = album ? album.title : '';
-  $('lb-title').textContent = p.title || 'Sin título';
+  $('lb-album').textContent = album ? pick(album, 'title') : '';
+  $('lb-title').textContent = p.title || t('untitled');
   $('lb-desc').textContent = p.description || '';
 
   const exif = $('lb-exif');
   exif.replaceChildren();
-  const rows = [['Cámara', p.camera], ['Lente', p.lens], ['Ajustes', p.exposure], ['Fecha', fmtDate(p.taken_at)]];
+  const rows = [[t('camera'), p.camera], [t('lens'), p.lens], [t('settings'), p.exposure], [t('date'), fmtDate(p.taken_at)]];
   for (const [k, v] of rows) if (v) exif.append(el('dt', {}, k), el('dd', {}, v));
 
   renderLike(p);
@@ -259,7 +264,7 @@ function renderLike(p) {
   const on = liked.has(p.id);
   btn.classList.toggle('on', on);
   btn.setAttribute('aria-pressed', String(on));
-  btn.setAttribute('aria-label', on ? 'Te gusta' : 'Me gusta');
+  btn.setAttribute('aria-label', on ? t('liked') : t('like'));
   $('lb-like-count').textContent = p.likeCount;
 }
 
@@ -270,7 +275,7 @@ async function like() {
   const { error } = await sb.from('likes').insert({ photo_id: p.id, visitor_id: visitorId });
   if (error && error.code !== '23505') {
     liked.delete(p.id); p.likeCount--; renderLike(p);
-    toast('No se pudo registrar el me gusta', 'err');
+    toast(t('likeError'), 'err');
     return;
   }
   if (error) p.likeCount--; // ya estaba contado
@@ -281,18 +286,18 @@ async function like() {
 
 async function loadComments(p) {
   const list = $('lb-comment-list');
-  list.replaceChildren(el('li', { class: 'muted' }, 'Cargando…'));
+  list.replaceChildren(el('li', { class: 'muted' }, t('loading')));
   const { data, error } = await sb.from('comments').select('id, author_name, body, created_at')
     .eq('photo_id', p.id).order('created_at');
   if (state.visible[state.index]?.id !== p.id) return;
-  if (error) { list.replaceChildren(el('li', { class: 'muted' }, 'No se pudieron cargar los comentarios.')); return; }
+  if (error) { list.replaceChildren(el('li', { class: 'muted' }, t('commentsError'))); return; }
   renderComments(data);
 }
 
 function renderComments(comments) {
   const list = $('lb-comment-list');
   $('lb-ccount').textContent = comments.length ? `(${comments.length})` : '';
-  if (!comments.length) { list.replaceChildren(el('li', { class: 'muted' }, 'Sé el primero en comentar.')); return; }
+  if (!comments.length) { list.replaceChildren(el('li', { class: 'muted' }, t('firstComment'))); return; }
   list.replaceChildren(...comments.map(commentItem));
 }
 
@@ -316,7 +321,7 @@ async function submitComment(e) {
     .insert({ photo_id: p.id, author_name: name, body })
     .select('id, author_name, body, created_at').single();
   btn.disabled = false;
-  if (error) { toast('No se pudo publicar el comentario', 'err'); return; }
+  if (error) { toast(t('commentError'), 'err'); return; }
   writeStore('comment_name', name);
   $('c-body').value = '';
   p.commentCount++;
@@ -333,7 +338,7 @@ async function share() {
   const url = `${location.origin}${location.pathname}?foto=${p.id}`;
   try {
     if (navigator.share) await navigator.share({ title: p.title || state.settings.name, url });
-    else { await navigator.clipboard.writeText(url); toast('Enlace copiado'); }
+    else { await navigator.clipboard.writeText(url); toast(t('linkCopied')); }
   } catch { /* cancelado */ }
 }
 
@@ -364,5 +369,28 @@ $('lb-img').addEventListener('touchend', (e) => {
 document.addEventListener('contextmenu', (e) => { if (e.target.tagName === 'IMG') e.preventDefault(); });
 window.addEventListener('scroll', () => $('header').classList.toggle('scrolled', scrollY > 40), { passive: true });
 
+// Idioma: inglés por defecto; el selector discreto del pie cambia todo sin recargar.
+document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => {
+  if (!setLang(b.dataset.lang)) return;
+  if (!state.settings) return;
+  renderSettings(); renderFilters(); renderGrid(); renderAlbums();
+  if (!$('lightbox').hidden) refreshLightboxText();
+}));
+
+function refreshLightboxText() {
+  const p = state.visible[state.index];
+  if (!p) return;
+  const album = state.albums.find((a) => a.id === p.album_id);
+  $('lb-album').textContent = album ? pick(album, 'title') : '';
+  $('lb-title').textContent = p.title || t('untitled');
+  const exif = $('lb-exif');
+  exif.replaceChildren();
+  const rows = [[t('camera'), p.camera], [t('lens'), p.lens], [t('settings'), p.exposure], [t('date'), fmtDate(p.taken_at)]];
+  for (const [k, v] of rows) if (v) exif.append(el('dt', {}, k), el('dd', {}, v));
+  renderLike(p);
+  loadComments(p);
+}
+
+applyStatic();
 $('c-name').value = readStore('comment_name', '');
 load();
