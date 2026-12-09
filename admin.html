@@ -101,7 +101,8 @@
       <div class="panel" id="tab-albums" hidden>
         <form class="card stack" id="album-form">
           <h3>Nuevo álbum</h3>
-          <label>Nombre<input id="album-title" maxlength="120" required placeholder="Ej: Bodas, Retratos, Paisajes"></label>
+          <label>Nombre (español)<input id="album-title" maxlength="120" required placeholder="Ej: Bodas, Retratos, Paisajes"></label>
+          <label>Nombre (inglés)<input id="album-title_en" maxlength="120" lang="en" placeholder="E.g. Weddings, Portraits, Landscapes"></label>
           <label>Descripción<textarea id="album-desc" rows="2"></textarea></label>
           <button class="btn" type="submit">Crear álbum</button>
         </form>
@@ -117,7 +118,8 @@
           <fieldset class="card stack">
             <legend>Datos</legend>
             <label>Nombre (aparece en la portada)<input id="pf-name" maxlength="80" required></label>
-            <label>Frase / especialidad<input id="pf-tagline" maxlength="120" placeholder="Ej: Fotografía de retrato y paisaje"></label>
+            <label>Frase / especialidad (español)<input id="pf-tagline" maxlength="120" placeholder="Ej: Fotografía de retrato y paisaje"></label>
+            <label>Frase / especialidad (inglés)<input id="pf-tagline_en" maxlength="120" lang="en" placeholder="E.g. Portrait and landscape photographer"></label>
             <label>Ubicación<input id="pf-location" maxlength="80" placeholder="Ej: Brisbane, Australia"></label>
             <label class="check"><input type="checkbox" id="pf-show_hero_logo"> Mostrar el logo en la portada</label>
           </fieldset>
@@ -135,8 +137,11 @@
                 </div>
               </div>
             </div>
-            <label>Título de la sección<input id="pf-about_title" maxlength="40" placeholder="Sobre mí"></label>
-            <label>Texto (deja una línea en blanco para separar párrafos)<textarea id="pf-bio" rows="7"></textarea></label>
+            <label>Título de la sección (español)<input id="pf-about_title" maxlength="40" placeholder="Sobre mí"></label>
+            <label>Título de la sección (inglés)<input id="pf-about_title_en" maxlength="40" lang="en" placeholder="About me"></label>
+            <label>Texto en español (deja una línea en blanco para separar párrafos)<textarea id="pf-bio" rows="7"></textarea></label>
+            <label>Texto en inglés<textarea id="pf-bio_en" rows="7" lang="en"></textarea></label>
+            <p class="muted small">La página se muestra en inglés por defecto y el visitante puede cambiar a español abajo en el pie. Si dejas un campo en inglés vacío, se usa el de español.</p>
           </fieldset>
 
           <fieldset class="card stack">
