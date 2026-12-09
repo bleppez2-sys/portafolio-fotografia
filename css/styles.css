@@ -148,6 +148,13 @@ h1, h2, h3 { font-family: var(--serif); font-weight: var(--heading-weight, 500);
 
 .site-footer { display: flex; justify-content: space-between; gap: 1rem; padding: 28px var(--gutter); border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
 .footer-admin { color: var(--muted); }
+.footer-right { display: inline-flex; align-items: center; gap: 1.4rem; }
+/* Selector de idioma discreto: EN · ES */
+.lang-switch { display: inline-flex; align-items: center; gap: .35rem; font-size: .75rem; letter-spacing: .12em; }
+.lang-switch > span { opacity: .5; }
+.lang-switch button { background: none; border: 0; padding: .2rem .15rem; color: var(--muted); font: inherit; letter-spacing: inherit; cursor: pointer; opacity: .7; }
+.lang-switch button:hover { opacity: 1; color: var(--text); }
+.lang-switch button[aria-pressed="true"] { opacity: 1; color: var(--accent-2); }
 
 /* ---------- Visor (lightbox) ---------- */
 .lightbox { position: fixed; inset: 0; z-index: 50; display: grid; grid-template-columns: minmax(0, 1fr) 380px; background: rgba(8,8,7,.97); animation: fade .25s; }
