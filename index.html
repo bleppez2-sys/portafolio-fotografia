@@ -81,6 +81,7 @@
         <div id="contacto" class="contact">
           <h3 data-i18n="contact">Contact</h3>
           <ul class="contact-list" id="contact-list"></ul>
+          <button type="button" class="btn contact-open" id="contact-open" data-i18n="contactBtn">Send me a message</button>
         </div>
       </div>
     </section>
@@ -95,6 +96,37 @@
       <a href="admin.html" class="footer-admin" data-i18n="signIn">Sign in</a>
     </span>
   </footer>
+
+  <dialog class="contact-dialog" id="contact-dialog" aria-labelledby="contact-title">
+    <form class="contact-form stack" id="contact-form" novalidate>
+      <button type="button" class="dialog-close" id="contact-close" aria-label="Close" data-i18n-attr="aria-label:close">&times;</button>
+      <h3 id="contact-title" data-i18n="contactTitle">Get in touch</h3>
+      <p class="muted small" data-i18n="contactIntro">Tell me what you're after and I'll get back to you.</p>
+      <label><span data-i18n="fName">Name</span><input name="name" maxlength="80" autocomplete="name" required></label>
+      <div class="contact-row">
+        <label><span data-i18n="fPhone">Phone / WhatsApp</span><input name="phone" type="tel" maxlength="40" autocomplete="tel" inputmode="tel"></label>
+        <label><span data-i18n="fEmail">Email</span><input name="email" type="email" maxlength="120" autocomplete="email"></label>
+      </div>
+      <label><span data-i18n="fReason">Reason</span>
+        <select name="reason" required>
+          <option value="photoshoot" data-i18n="rPhotoshoot">Photoshoot</option>
+          <option value="print" data-i18n="rPrint">Buy a print</option>
+          <option value="collab" data-i18n="rCollab">Collaboration</option>
+          <option value="other" data-i18n="rOther">Other</option>
+        </select>
+      </label>
+      <label><span data-i18n="fMessage">Message</span><textarea name="body" rows="5" maxlength="2000" required></textarea></label>
+      <!-- trampa para bots: las personas no ven este campo -->
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="form-error" id="contact-error" role="alert" hidden></p>
+      <button type="submit" class="btn" data-i18n="send">Send</button>
+    </form>
+    <div class="contact-done" id="contact-done" hidden>
+      <h3 data-i18n="sentTitle">Thank you!</h3>
+      <p class="muted" data-i18n="sent">Your message has been sent. I'll be in touch soon.</p>
+      <button type="button" class="btn" id="contact-done-close" data-i18n="close">Close</button>
+    </div>
+  </dialog>
 
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo" data-i18n-attr="aria-label:photo" hidden>
     <button class="lb-close" id="lb-close" aria-label="Close" data-i18n-attr="aria-label:close">&times;</button>
