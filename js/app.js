@@ -1,5 +1,6 @@
 import { sb, publicUrl, el, fmtDate as fmtDateIn, readStore, writeStore, toast } from './lib.js';
 import { t, pick, applyStatic, setLang } from './i18n.js';
+import './contact.js';
 
 const fmtDate = (iso, opts) => fmtDateIn(iso, opts, t('locale'));
 
@@ -78,7 +79,7 @@ function renderSettings() {
   list.replaceChildren(...contactItems(s).map(([label, text, href]) =>
     el('li', {}, el('span', { class: 'muted' }, label),
       href ? el('a', { href, target: href.startsWith('http') ? '_blank' : null, rel: 'noopener' }, text) : el('span', {}, text))));
-  $('contacto').hidden = !list.children.length;
+  list.hidden = !list.children.length;
 }
 
 // Convierte "@usuario", "usuario" o un enlace completo en el nombre de usuario

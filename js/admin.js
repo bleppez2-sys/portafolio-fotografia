@@ -164,6 +164,7 @@ function selectTab(name) {
   if (name === 'photos') renderPhotos();
   if (name === 'albums') renderAlbums();
   if (name === 'comments') loadComments();
+  if (name === 'messages') loadMessages();
   if (name === 'profile') fillProfile();
 }
 
@@ -397,6 +398,40 @@ async function loadComments() {
           const { error: err } = await sb.from('comments').delete().eq('id', c.id);
           if (err) { toast('No se pudo borrar', 'err'); return; }
           li.remove(); toast('Comentario borrado');
+        },
+      }, 'Borrar'));
+    return li;
+  }));
+}
+
+/* ---------- Mensajes de contacto ---------- */
+async function loadMessages() {
+  const box = $('admin-messages');
+  box.replaceChildren(el('li', { class: 'muted' }, 'Cargando…'));
+  const { data: rows, error } = await sb.from('contact_messages')
+    .select('id, name, phone, email, reason, body, lang, created_at')
+    .order('created_at', { ascending: false }).limit(200);
+  if (error) { box.replaceChildren(el('li', { class: 'muted' }, 'No se pudieron cargar.')); return; }
+  if (!rows.length) { box.replaceChildren(el('li', { class: 'muted' }, 'Todavía no hay mensajes.')); return; }
+  box.replaceChildren(...rows.map((m) => {
+    const digits = (m.phone || '').replace(/\D/g, '');
+    const reach = [
+      m.email ? el('a', { href: `mailto:${m.email}` }, m.email) : null,
+      m.phone ? el('span', {}, m.phone) : null,
+      digits.length >= 6 ? el('a', { href: `https://wa.me/${digits}`, target: '_blank', rel: 'noopener' }, 'WhatsApp') : null,
+    ].filter(Boolean).flatMap((n, i) => (i ? [' · ', n] : [n]));
+    const li = el('li', { class: 'card admin-comment admin-message' },
+      el('div', { class: 'ac-body' },
+        el('div', { class: 'comment-head' }, el('strong', {}, m.name),
+          el('span', { class: 'muted small' }, [fmtDate(m.created_at), m.reason, m.lang === 'en' ? 'en inglés' : null].filter(Boolean).join(' · '))),
+        el('p', { class: 'small' }, ...reach),
+        el('p', {}, m.body)),
+      el('button', {
+        class: 'btn-link danger', onclick: async () => {
+          if (!confirm(`¿Borrar el mensaje de ${m.name}?`)) return;
+          const { error: err } = await sb.from('contact_messages').delete().eq('id', m.id);
+          if (err) { toast('No se pudo borrar', 'err'); return; }
+          li.remove(); toast('Mensaje borrado');
         },
       }, 'Borrar'));
     return li;
